@@ -54,12 +54,23 @@ foreach ($rel in $validFiles) {
 
 # 2. Verify dangling-else AST structure (Else belongs to inner If at line 4, not outer If at line 3)
 $danglingRes = Invoke-Parser @("--ast", """$(Join-Path $Root 'tests\valid\parse_dangling_else.mini')""")
-if ($danglingRes.ExitCode -eq 0 -and $danglingRes.StdOut -match "(?s)If \(line 3\).*If \(line 4\).*Else:") {
+if ($danglingRes.ExitCode -eq 0 -and $danglingRes.StdOut -match "(?s)IfNode \(line 3\).*IfNode \(line 4\).*Else:") {
     Write-Host "[PASS] dangling_else_ast_binding" -ForegroundColor Green
     $passed++
 } else {
     Write-Host "[FAIL] dangling_else_ast_binding" -ForegroundColor Red
     Write-Host $danglingRes.StdOut
+    $failed++
+}
+
+# 2b. Verify exact AST dump against expected output
+$astRes = Invoke-Parser @("--ast", """$(Join-Path $Root 'tests\valid\ast_structure.mini')""")
+$astExpected = Normalize-Text (Get-Content -Raw (Join-Path $Root 'tests\expected\ast_structure.out'))
+if ($astRes.ExitCode -eq 0 -and $astRes.StdErr -eq "" -and $astRes.StdOut.TrimEnd("`n", "`r") -eq $astExpected.TrimEnd("`n", "`r")) {
+    Write-Host "[PASS] ast_structure_exact_match" -ForegroundColor Green
+    $passed++
+} else {
+    Write-Host "[FAIL] ast_structure_exact_match" -ForegroundColor Red
     $failed++
 }
 

@@ -159,34 +159,38 @@ void ast_print(const ASTNode *node, int indent) {
         print_indent(indent);
         switch (node->kind) {
             case AST_PROGRAM:
-                printf("Program\n");
+                printf("ProgramNode\n");
                 ast_print(node->data.program.stmts, indent + 1);
                 break;
 
             case AST_BLOCK:
-                printf("Block (line %d)\n", node->line);
+                printf("BlockNode (line %d)\n", node->line);
                 ast_print(node->data.block.stmts, indent + 1);
                 break;
 
             case AST_VAR_DECL:
-                printf("VarDecl(%s %s, line %d)\n",
+                printf("DeclarationNode(%s %s, line %d)\n",
                        datatype_name(node->data.var_decl.decl_type),
                        node->data.var_decl.name,
                        node->line);
                 if (node->data.var_decl.init) {
-                    ast_print(node->data.var_decl.init, indent + 1);
+                    print_indent(indent + 1);
+                    printf("Init:\n");
+                    ast_print(node->data.var_decl.init, indent + 2);
                 }
                 break;
 
             case AST_ASSIGN:
-                printf("Assign(%s, line %d)\n",
+                printf("AssignNode(%s, line %d)\n",
                        node->data.assign.name,
                        node->line);
-                ast_print(node->data.assign.value, indent + 1);
+                print_indent(indent + 1);
+                printf("Value:\n");
+                ast_print(node->data.assign.value, indent + 2);
                 break;
 
             case AST_IF:
-                printf("If (line %d)\n", node->line);
+                printf("IfNode (line %d)\n", node->line);
                 print_indent(indent + 1);
                 printf("Cond:\n");
                 ast_print(node->data.if_stmt.cond, indent + 2);
@@ -201,7 +205,7 @@ void ast_print(const ASTNode *node, int indent) {
                 break;
 
             case AST_WHILE:
-                printf("While (line %d)\n", node->line);
+                printf("WhileNode (line %d)\n", node->line);
                 print_indent(indent + 1);
                 printf("Cond:\n");
                 ast_print(node->data.while_stmt.cond, indent + 2);
@@ -211,12 +215,12 @@ void ast_print(const ASTNode *node, int indent) {
                 break;
 
             case AST_PRINT:
-                printf("Print (line %d)\n", node->line);
+                printf("PrintNode (line %d)\n", node->line);
                 ast_print(node->data.print_stmt.expr, indent + 1);
                 break;
 
             case AST_BINOP:
-                printf("BinOp('%s', line %d)\n",
+                printf("BinaryOpNode('%s', line %d)\n",
                        opkind_name(node->data.binop.op),
                        node->line);
                 ast_print(node->data.binop.left, indent + 1);
@@ -224,7 +228,7 @@ void ast_print(const ASTNode *node, int indent) {
                 break;
 
             case AST_UNOP:
-                printf("UnOp('%s', line %d)\n",
+                printf("UnaryOpNode('%s', line %d)\n",
                        opkind_name(node->data.unop.op),
                        node->line);
                 ast_print(node->data.unop.operand, indent + 1);

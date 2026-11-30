@@ -1,6 +1,9 @@
 #ifndef AST_H
 #define AST_H
 
+/* Forward declaration for Semantic Analysis / Codegen symbol binding */
+struct Symbol;
+
 typedef enum {
     TYPE_UNKNOWN = 0,
     TYPE_INT,
@@ -43,73 +46,80 @@ typedef enum {
     AST_ID
 } ASTNodeKind;
 
+struct ASTNode;
+
+typedef struct {
+    struct ASTNode *stmts;
+} ProgramNode;
+
+typedef struct {
+    struct ASTNode *stmts;
+} BlockNode;
+
+typedef struct {
+    DataType decl_type;
+    char *name;
+    struct ASTNode *init; /* NULL if uninitialized */
+    struct Symbol *sym;   /* Bound during semantic analysis */
+} DeclarationNode;
+
+typedef struct {
+    char *name;
+    struct ASTNode *value;
+    struct Symbol *sym;   /* Bound during semantic analysis */
+} AssignNode;
+
+typedef struct {
+    struct ASTNode *cond;
+    struct ASTNode *then_branch;
+    struct ASTNode *else_branch; /* NULL if no else */
+} IfNode;
+
+typedef struct {
+    struct ASTNode *cond;
+    struct ASTNode *body;
+} WhileNode;
+
+typedef struct {
+    struct ASTNode *expr;
+} PrintNode;
+
+typedef struct {
+    OpKind op;
+    struct ASTNode *left;
+    struct ASTNode *right;
+} BinaryOpNode;
+
+typedef struct {
+    OpKind op;
+    struct ASTNode *operand;
+} UnaryOpNode;
+
+typedef struct {
+    char *name;
+    struct Symbol *sym;   /* Bound during semantic analysis */
+} IdentifierNode;
+
 typedef struct ASTNode {
     ASTNodeKind kind;
     int line;
-    DataType eval_type;      /* Populated during semantic analysis (Phase 4) */
+    DataType eval_type;      /* Populated during semantic analysis */
     struct ASTNode *next;    /* Sibling link for statement lists */
 
     union {
-        struct {
-            struct ASTNode *stmts;
-        } program;
-
-        struct {
-            struct ASTNode *stmts;
-        } block;
-
-        struct {
-            DataType decl_type;
-            char *name;
-            struct ASTNode *init; /* NULL if uninitialized */
-        } var_decl;
-
-        struct {
-            char *name;
-            struct ASTNode *value;
-        } assign;
-
-        struct {
-            struct ASTNode *cond;
-            struct ASTNode *then_branch;
-            struct ASTNode *else_branch; /* NULL if no else */
-        } if_stmt;
-
-        struct {
-            struct ASTNode *cond;
-            struct ASTNode *body;
-        } while_stmt;
-
-        struct {
-            struct ASTNode *expr;
-        } print_stmt;
-
-        struct {
-            OpKind op;
-            struct ASTNode *left;
-            struct ASTNode *right;
-        } binop;
-
-        struct {
-            OpKind op;
-            struct ASTNode *operand;
-        } unop;
-
-        struct {
-            int value;
-        } int_lit;
-
-        struct {
-            double value;
-        } float_lit;
-
-        struct {
-            int value;
-        } bool_lit;
-
-        struct {
-            char *name;
-        } id;
+        ProgramNode program;
+        BlockNode block;
+        DeclarationNode var_decl;
+        AssignNode assign;
+        IfNode if_stmt;
+        WhileNode while_stmt;
+        PrintNode print_stmt;
+        BinaryOpNode binop;
+        UnaryOpNode unop;
+        struct { int value; } int_lit;
+        struct { double value; } float_lit;
+        struct { int value; } bool_lit;
+        IdentifierNode id;
     } data;
 } ASTNode;
 

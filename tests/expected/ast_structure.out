@@ -1,0 +1,57 @@
+ProgramNode
+  DeclarationNode(int a, line 1)
+    Init:
+      BinaryOpNode('+', line 1)
+        IntLit(1)
+        BinaryOpNode('*', line 1)
+          IntLit(2)
+          IntLit(3)
+  DeclarationNode(float b, line 2)
+  AssignNode(b, line 3)
+    Value:
+      BinaryOpNode('/', line 3)
+        BinaryOpNode('-', line 3)
+          FloatLit(4)
+          FloatLit(1.5)
+        FloatLit(2)
+  DeclarationNode(bool ok, line 4)
+    Init:
+      BinaryOpNode('||', line 4)
+        BinaryOpNode('&&', line 4)
+          UnaryOpNode('!', line 4)
+            BinaryOpNode('<', line 4)
+              Id(a)
+              IntLit(10)
+          BinaryOpNode('>=', line 4)
+            Id(b)
+            FloatLit(1)
+        BoolLit(false)
+  IfNode (line 6)
+    Cond:
+      Id(ok)
+    Then:
+      BlockNode (line 6)
+        PrintNode (line 7)
+          Id(a)
+    Else:
+      BlockNode (line 8)
+        BlockNode (line 9)
+          DeclarationNode(int c, line 10)
+            Init:
+              BinaryOpNode('%', line 10)
+                Id(a)
+                IntLit(2)
+          PrintNode (line 11)
+            Id(c)
+  WhileNode (line 15)
+    Cond:
+      BinaryOpNode('>', line 15)
+        Id(a)
+        IntLit(0)
+    Body:
+      BlockNode (line 15)
+        AssignNode(a, line 16)
+          Value:
+            BinaryOpNode('-', line 16)
+              Id(a)
+              IntLit(1)
