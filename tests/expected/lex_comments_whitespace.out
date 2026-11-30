@@ -1,0 +1,23 @@
+LINE 2   COL 1   T_INT        lexeme="int"
+LINE 2   COL 5   T_ID         lexeme="x" value=x
+LINE 2   COL 7   T_ASSIGN     lexeme="="
+LINE 2   COL 9   T_INT_LIT    lexeme="5" value=5
+LINE 2   COL 10  T_SEMICOLON  lexeme=";"
+LINE 5   COL 1   T_FLOAT      lexeme="float"
+LINE 5   COL 7   T_ID         lexeme="y" value=y
+LINE 5   COL 9   T_ASSIGN     lexeme="="
+LINE 5   COL 11  T_FLOAT_LIT  lexeme="2.5" value=2.5
+LINE 5   COL 14  T_SEMICOLON  lexeme=";"
+LINE 11  COL 2   T_IF         lexeme="if"
+LINE 11  COL 5   T_LPAREN     lexeme="("
+LINE 11  COL 6   T_ID         lexeme="x" value=x
+LINE 11  COL 8   T_GT         lexeme=">"
+LINE 11  COL 10  T_INT_LIT    lexeme="0" value=0
+LINE 11  COL 11  T_RPAREN     lexeme=")"
+LINE 11  COL 13  T_LBRACE     lexeme="{"
+LINE 12  COL 3   T_PRINT      lexeme="print"
+LINE 12  COL 8   T_LPAREN     lexeme="("
+LINE 12  COL 9   T_ID         lexeme="y" value=y
+LINE 12  COL 10  T_RPAREN     lexeme=")"
+LINE 12  COL 11  T_SEMICOLON  lexeme=";"
+LINE 13  COL 2   T_RBRACE     lexeme="}"

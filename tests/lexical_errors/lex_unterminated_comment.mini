@@ -1,0 +1,5 @@
+int start = 1;
+/* This block comment starts on line 2
+   and never closes
+   even across multiple lines
+int unreachable = 99;

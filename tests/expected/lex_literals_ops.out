@@ -1,0 +1,100 @@
+LINE 1   COL 1   T_INT        lexeme="int"
+LINE 1   COL 5   T_ID         lexeme="a" value=a
+LINE 1   COL 7   T_ASSIGN     lexeme="="
+LINE 1   COL 9   T_INT_LIT    lexeme="10" value=10
+LINE 1   COL 11  T_SEMICOLON  lexeme=";"
+LINE 2   COL 1   T_INT        lexeme="int"
+LINE 2   COL 5   T_ID         lexeme="b" value=b
+LINE 2   COL 7   T_ASSIGN     lexeme="="
+LINE 2   COL 9   T_INT_LIT    lexeme="250" value=250
+LINE 2   COL 12  T_SEMICOLON  lexeme=";"
+LINE 3   COL 1   T_INT        lexeme="int"
+LINE 3   COL 5   T_ID         lexeme="z" value=z
+LINE 3   COL 7   T_ASSIGN     lexeme="="
+LINE 3   COL 9   T_INT_LIT    lexeme="0" value=0
+LINE 3   COL 10  T_SEMICOLON  lexeme=";"
+LINE 4   COL 1   T_FLOAT      lexeme="float"
+LINE 4   COL 7   T_ID         lexeme="pi" value=pi
+LINE 4   COL 10  T_ASSIGN     lexeme="="
+LINE 4   COL 12  T_FLOAT_LIT  lexeme="3.14" value=3.14
+LINE 4   COL 16  T_SEMICOLON  lexeme=";"
+LINE 5   COL 1   T_FLOAT      lexeme="float"
+LINE 5   COL 7   T_ID         lexeme="half" value=half
+LINE 5   COL 12  T_ASSIGN     lexeme="="
+LINE 5   COL 14  T_FLOAT_LIT  lexeme="0.5" value=0.5
+LINE 5   COL 17  T_SEMICOLON  lexeme=";"
+LINE 6   COL 1   T_FLOAT      lexeme="float"
+LINE 6   COL 7   T_ID         lexeme="ten" value=ten
+LINE 6   COL 11  T_ASSIGN     lexeme="="
+LINE 6   COL 13  T_FLOAT_LIT  lexeme="10.0" value=10
+LINE 6   COL 17  T_SEMICOLON  lexeme=";"
+LINE 7   COL 1   T_BOOL       lexeme="bool"
+LINE 7   COL 6   T_ID         lexeme="ok" value=ok
+LINE 7   COL 9   T_ASSIGN     lexeme="="
+LINE 7   COL 11  T_TRUE       lexeme="true" value=true
+LINE 7   COL 15  T_SEMICOLON  lexeme=";"
+LINE 8   COL 1   T_BOOL       lexeme="bool"
+LINE 8   COL 6   T_ID         lexeme="no" value=no
+LINE 8   COL 9   T_ASSIGN     lexeme="="
+LINE 8   COL 11  T_FALSE      lexeme="false" value=false
+LINE 8   COL 16  T_SEMICOLON  lexeme=";"
+LINE 9   COL 1   T_LBRACE     lexeme="{"
+LINE 10  COL 5   T_ID         lexeme="a" value=a
+LINE 10  COL 7   T_ASSIGN     lexeme="="
+LINE 10  COL 9   T_ID         lexeme="a" value=a
+LINE 10  COL 11  T_PLUS       lexeme="+"
+LINE 10  COL 13  T_ID         lexeme="b" value=b
+LINE 10  COL 15  T_MINUS      lexeme="-"
+LINE 10  COL 17  T_ID         lexeme="z" value=z
+LINE 10  COL 19  T_MUL        lexeme="*"
+LINE 10  COL 21  T_INT_LIT    lexeme="2" value=2
+LINE 10  COL 23  T_DIV        lexeme="/"
+LINE 10  COL 25  T_INT_LIT    lexeme="1" value=1
+LINE 10  COL 27  T_MOD        lexeme="%"
+LINE 10  COL 29  T_INT_LIT    lexeme="3" value=3
+LINE 10  COL 30  T_SEMICOLON  lexeme=";"
+LINE 11  COL 5   T_ID         lexeme="ok" value=ok
+LINE 11  COL 8   T_ASSIGN     lexeme="="
+LINE 11  COL 10  T_LPAREN     lexeme="("
+LINE 11  COL 11  T_ID         lexeme="a" value=a
+LINE 11  COL 13  T_LT         lexeme="<"
+LINE 11  COL 15  T_ID         lexeme="b" value=b
+LINE 11  COL 16  T_RPAREN     lexeme=")"
+LINE 11  COL 18  T_AND        lexeme="&&"
+LINE 11  COL 21  T_LPAREN     lexeme="("
+LINE 11  COL 22  T_ID         lexeme="a" value=a
+LINE 11  COL 24  T_LE         lexeme="<="
+LINE 11  COL 27  T_ID         lexeme="b" value=b
+LINE 11  COL 28  T_RPAREN     lexeme=")"
+LINE 11  COL 30  T_OR         lexeme="||"
+LINE 11  COL 33  T_NOT        lexeme="!"
+LINE 11  COL 34  T_LPAREN     lexeme="("
+LINE 11  COL 35  T_ID         lexeme="a" value=a
+LINE 11  COL 37  T_GT         lexeme=">"
+LINE 11  COL 39  T_ID         lexeme="z" value=z
+LINE 11  COL 40  T_RPAREN     lexeme=")"
+LINE 11  COL 42  T_AND        lexeme="&&"
+LINE 11  COL 45  T_LPAREN     lexeme="("
+LINE 11  COL 46  T_ID         lexeme="b" value=b
+LINE 11  COL 48  T_GE         lexeme=">="
+LINE 11  COL 51  T_ID         lexeme="a" value=a
+LINE 11  COL 52  T_RPAREN     lexeme=")"
+LINE 11  COL 54  T_AND        lexeme="&&"
+LINE 11  COL 57  T_LPAREN     lexeme="("
+LINE 11  COL 58  T_ID         lexeme="a" value=a
+LINE 11  COL 60  T_EQ         lexeme="=="
+LINE 11  COL 63  T_INT_LIT    lexeme="10" value=10
+LINE 11  COL 65  T_RPAREN     lexeme=")"
+LINE 11  COL 67  T_OR         lexeme="||"
+LINE 11  COL 70  T_LPAREN     lexeme="("
+LINE 11  COL 71  T_ID         lexeme="b" value=b
+LINE 11  COL 73  T_NE         lexeme="!="
+LINE 11  COL 76  T_INT_LIT    lexeme="0" value=0
+LINE 11  COL 77  T_RPAREN     lexeme=")"
+LINE 11  COL 78  T_SEMICOLON  lexeme=";"
+LINE 12  COL 5   T_PRINT      lexeme="print"
+LINE 12  COL 10  T_LPAREN     lexeme="("
+LINE 12  COL 11  T_ID         lexeme="a" value=a
+LINE 12  COL 12  T_RPAREN     lexeme=")"
+LINE 12  COL 13  T_SEMICOLON  lexeme=";"
+LINE 13  COL 1   T_RBRACE     lexeme="}"

@@ -1,0 +1,18 @@
+LINE 1   COL 1   T_INT        lexeme="int"
+LINE 1   COL 5   T_FLOAT      lexeme="float"
+LINE 1   COL 11  T_BOOL       lexeme="bool"
+LINE 1   COL 16  T_IF         lexeme="if"
+LINE 1   COL 19  T_ELSE       lexeme="else"
+LINE 1   COL 24  T_WHILE      lexeme="while"
+LINE 1   COL 30  T_PRINT      lexeme="print"
+LINE 1   COL 36  T_TRUE       lexeme="true" value=true
+LINE 1   COL 41  T_FALSE      lexeme="false" value=false
+LINE 2   COL 1   T_ID         lexeme="valid_name" value=valid_name
+LINE 2   COL 12  T_ID         lexeme="_value" value=_value
+LINE 2   COL 19  T_ID         lexeme="count1" value=count1
+LINE 2   COL 26  T_ID         lexeme="student_marks" value=student_marks
+LINE 3   COL 1   T_ID         lexeme="integer" value=integer
+LINE 3   COL 9   T_ID         lexeme="if_flag" value=if_flag
+LINE 3   COL 17  T_ID         lexeme="while_loop" value=while_loop
+LINE 3   COL 28  T_ID         lexeme="trueVal" value=trueVal
+LINE 3   COL 36  T_ID         lexeme="print_1" value=print_1

@@ -1,0 +1,15 @@
+# Build outputs and generated C files
+build/
+*.exe
+*.o
+*.obj
+lex.yy.c
+parser.tab.c
+parser.tab.h
+parser.output
+
+# Editor / OS artifacts
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store

@@ -1,0 +1,13 @@
+// Leading single-line comment
+int x = 5; // Trailing comment
+
+/* Single-line block comment */
+float y = 2.5;
+
+/*
+ * Multi-line block comment
+ * with ** extra stars * inside
+ */
+	if (x > 0) {
+		print(y);
+	}

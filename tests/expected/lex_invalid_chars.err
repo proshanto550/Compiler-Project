@@ -1,0 +1,12 @@
+Lexical Error [line 2, col 5]: Invalid identifier (cannot start with a digit) ('123abc')
+Lexical Error [line 3, col 14]: Malformed floating-point literal (multiple decimal points) ('3.14.15')
+Lexical Error [line 4, col 14]: Malformed floating-point literal (missing fractional digits) ('10.')
+Lexical Error [line 5, col 14]: Malformed floating-point literal (missing integer part) ('.5')
+Lexical Error [line 6, col 18]: Invalid character or unsupported symbol ('&')
+Lexical Error [line 6, col 26]: Invalid character or unsupported symbol ('|')
+Lexical Error [line 7, col 1]: Invalid character or unsupported symbol ('@')
+Lexical Error [line 7, col 3]: Invalid character or unsupported symbol ('$')
+Lexical Error [line 7, col 5]: Invalid character or unsupported symbol ('#')
+Lexical Error [line 7, col 7]: Invalid character or unsupported symbol ('?')
+Lexical Error [line 7, col 9]: Invalid character or unsupported symbol ('~')
+Lexical analysis completed with 11 error(s).
