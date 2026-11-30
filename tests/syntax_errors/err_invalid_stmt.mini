@@ -1,0 +1,6 @@
+int ;
+= 5;
+else {
+    print(1);
+}
+int recovered = 99;

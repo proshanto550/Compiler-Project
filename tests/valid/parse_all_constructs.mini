@@ -1,0 +1,21 @@
+int x;
+int y = 10;
+float pi = 3.14;
+bool flag = true;
+
+x = y + 2 * 3 - 4 / 2 % 2;
+flag = !(x < 10) && (pi >= 3.0) || (y == 10) && (x != 0);
+
+if (flag) {
+    print(x);
+} else {
+    print(-y);
+}
+
+while (y > 0) {
+    {
+        int inner = y - 1;
+        print(inner);
+    }
+    y = y - 1;
+}

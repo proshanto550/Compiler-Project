@@ -2,34 +2,57 @@
 SHELL   := cmd.exe
 CC      := gcc
 FLEX    := flex
-CFLAGS  := -std=gnu99 -Wall -Wextra -Isrc/lexer
-LEX_FLAGS := -std=gnu99 -Wall -Wextra -Wno-unused-function -Wno-unused-label -Isrc/lexer
+BISON   := bison
 
-BUILD_DIR := build
-LEX_SRC   := src/lexer/lexer.l
-LEX_GEN   := $(BUILD_DIR)/lex.yy.c
-LEX_OBJ   := $(BUILD_DIR)/lex.yy.o
-DRV_SRC   := src/lexer/lexer_main.c
-TARGET    := $(BUILD_DIR)/lexer_test.exe
+CFLAGS     := -std=gnu99 -Wall -Wextra
+LEX_FLAGS  := -std=gnu99 -Wall -Wextra -Wno-unused-function -Wno-unused-label
+
+BUILD_DIR  := build
+LEX_SRC    := src/lexer/lexer.l
+PAR_SRC    := src/parser/parser.y
+AST_SRC    := src/ast/ast.c
+
+LEX_GEN    := $(BUILD_DIR)/lex.yy.c
+PAR_GEN_C  := $(BUILD_DIR)/parser.tab.c
+PAR_GEN_H  := $(BUILD_DIR)/parser.tab.h
+
+LEX_TARGET := $(BUILD_DIR)/lexer_test.exe
+PAR_TARGET := $(BUILD_DIR)/parser_test.exe
 
 .PHONY: all clean test
 
-all: $(TARGET)
+all: $(LEX_TARGET) $(PAR_TARGET)
 
 $(BUILD_DIR):
 	@if not exist "$(BUILD_DIR)" mkdir "$(BUILD_DIR)"
 
-$(LEX_GEN): $(LEX_SRC) src/lexer/tokens.h | $(BUILD_DIR)
+$(PAR_GEN_C) $(PAR_GEN_H): $(PAR_SRC) src/ast/ast.h | $(BUILD_DIR)
+	cd $(BUILD_DIR) && $(BISON) -d -v ../$(PAR_SRC)
+
+$(LEX_GEN): $(LEX_SRC) | $(BUILD_DIR)
 	cd $(BUILD_DIR) && $(FLEX) ../$(LEX_SRC)
 
-$(LEX_OBJ): $(LEX_GEN)
-	$(CC) $(LEX_FLAGS) -c $(LEX_GEN) -o $(LEX_OBJ)
+$(BUILD_DIR)/lex_standalone.o: $(LEX_GEN) src/lexer/tokens.h
+	$(CC) $(LEX_FLAGS) -Isrc/lexer -c $(LEX_GEN) -o $@
 
-$(TARGET): $(LEX_OBJ) $(DRV_SRC) src/lexer/tokens.h
-	$(CC) $(CFLAGS) $(DRV_SRC) $(LEX_OBJ) -o $(TARGET)
+$(LEX_TARGET): $(BUILD_DIR)/lex_standalone.o src/lexer/lexer_main.c src/lexer/tokens.h
+	$(CC) $(CFLAGS) -Isrc/lexer src/lexer/lexer_main.c $(BUILD_DIR)/lex_standalone.o -o $@
 
-test: $(TARGET)
+$(BUILD_DIR)/lex_bison.o: $(LEX_GEN) $(PAR_GEN_H)
+	$(CC) $(LEX_FLAGS) -DUSE_BISON -I$(BUILD_DIR) -Isrc/lexer -c $(LEX_GEN) -o $@
+
+$(BUILD_DIR)/ast.o: $(AST_SRC) src/ast/ast.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -Isrc/ast -c $(AST_SRC) -o $@
+
+$(BUILD_DIR)/parser.tab.o: $(PAR_GEN_C) src/ast/ast.h
+	$(CC) $(CFLAGS) -I$(BUILD_DIR) -Isrc/ast -c $(PAR_GEN_C) -o $@
+
+$(PAR_TARGET): $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o src/parser/parser_main.c
+	$(CC) $(CFLAGS) -Isrc/ast src/parser/parser_main.c $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o -o $@
+
+test: $(LEX_TARGET) $(PAR_TARGET)
 	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_lexer_tests.ps1
+	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_parser_tests.ps1
 
 clean:
 	@if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"

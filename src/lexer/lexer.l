@@ -10,6 +10,9 @@
 
 #ifdef USE_BISON
 #include "parser.tab.h"
+#ifndef T_EOF
+#define T_EOF 0
+#endif
 #else
 #include "tokens.h"
 YYSTYPE yylval;
@@ -50,6 +53,25 @@ void lexer_reset_state(void) {
 }
 
 /* Update token start line/column and advance column counter on every match */
+#ifdef USE_BISON
+#define YY_USER_ACTION                                      \
+    do {                                                    \
+        int i;                                              \
+        token_line = yylineno;                              \
+        token_col = yycolumn;                               \
+        yylloc.first_line = token_line;                     \
+        yylloc.first_column = token_col;                    \
+        for (i = 0; i < yyleng; i++) {                      \
+            if (yytext[i] == '\n') {                        \
+                yycolumn = 1;                               \
+            } else if (yytext[i] != '\r') {                 \
+                yycolumn++;                                 \
+            }                                               \
+        }                                                   \
+        yylloc.last_line = yylineno;                        \
+        yylloc.last_column = yycolumn;                      \
+    } while (0);
+#else
 #define YY_USER_ACTION                                      \
     do {                                                    \
         int i;                                              \
@@ -63,6 +85,7 @@ void lexer_reset_state(void) {
             }                                               \
         }                                                   \
     } while (0);
+#endif
 %}
 
 %option noyywrap
