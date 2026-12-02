@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
-$Exe  = Join-Path $Root "build\minic.exe"
+$Exe  = Join-Path $Root "build\compiler.exe"
 
 if (-not (Test-Path $Exe)) {
     Write-Error "Missing $Exe. Run build.bat first."

@@ -21,7 +21,7 @@ PAR_GEN_H  := $(BUILD_DIR)/parser.tab.h
 
 LEX_TARGET  := $(BUILD_DIR)/lexer_test.exe
 PAR_TARGET  := $(BUILD_DIR)/parser_test.exe
-MAIN_TARGET := $(BUILD_DIR)/minic.exe
+MAIN_TARGET := $(BUILD_DIR)/compiler.exe
 
 .PHONY: all clean test
 
@@ -63,14 +63,15 @@ $(BUILD_DIR)/semantic.o: $(SEM_SRC) src/semantic/semantic.h src/symbol_table/sym
 $(BUILD_DIR)/codegen.o: $(CG_SRC) src/codegen/codegen.h src/symbol_table/symbol_table.h src/ast/ast.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -Isrc/ast -Isrc/symbol_table -Isrc/codegen -c $(CG_SRC) -o $@
 
-$(MAIN_TARGET): $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o $(BUILD_DIR)/symbol_table.o $(BUILD_DIR)/semantic.o $(BUILD_DIR)/codegen.o src/main.c
-	$(CC) $(CFLAGS) -Isrc/ast -Isrc/symbol_table -Isrc/semantic -Isrc/codegen src/main.c $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o $(BUILD_DIR)/symbol_table.o $(BUILD_DIR)/semantic.o $(BUILD_DIR)/codegen.o -o $@
+$(MAIN_TARGET): $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o $(BUILD_DIR)/symbol_table.o $(BUILD_DIR)/semantic.o $(BUILD_DIR)/codegen.o src/main.c $(PAR_GEN_H)
+	$(CC) $(CFLAGS) -I$(BUILD_DIR) -Isrc/ast -Isrc/symbol_table -Isrc/semantic -Isrc/codegen src/main.c $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o $(BUILD_DIR)/symbol_table.o $(BUILD_DIR)/semantic.o $(BUILD_DIR)/codegen.o -o $@
 
 test: $(LEX_TARGET) $(PAR_TARGET) $(MAIN_TARGET)
 	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_lexer_tests.ps1
 	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_parser_tests.ps1
 	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_semantic_tests.ps1
 	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_tac_tests.ps1
+	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_integration_tests.ps1
 
 clean:
 	@if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"

@@ -3,7 +3,7 @@ setlocal enabledelayedexpansion
 
 REM ============================================================================
 REM Windows 11 Build Script for Mini Language Compiler
-REM Phase 6: Builds lexer_test.exe, parser_test.exe, and minic.exe
+REM Phase 7: Builds lexer_test.exe, parser_test.exe, and compiler.exe
 REM ============================================================================
 
 set "ROOT_DIR=%~dp0"
@@ -25,17 +25,17 @@ if errorlevel 1 (
 
 where bison >nul 2>nul
 if errorlevel 1 (
-    echo [ERROR] bison not found in PATH or C:\GnuWin32\bin.
+    echo [ERROR] bison not found in PATH. Please install Bison or add it to PATH.
     exit /b 1
 )
 where flex >nul 2>nul
 if errorlevel 1 (
-    echo [ERROR] flex not found in PATH.
+    echo [ERROR] flex not found in PATH. Please install Flex or add it to PATH.
     exit /b 1
 )
 where gcc >nul 2>nul
 if errorlevel 1 (
-    echo [ERROR] gcc not found in PATH.
+    echo [ERROR] gcc not found in PATH. Please install MinGW GCC or add it to PATH.
     exit /b 1
 )
 
@@ -87,11 +87,11 @@ echo [7/8] Compiling TAC code generator...
 gcc -std=gnu99 -Wall -Wextra -I"%ROOT_DIR%\src\ast" -I"%ROOT_DIR%\src\symbol_table" -I"%ROOT_DIR%\src\codegen" -c "%ROOT_DIR%\src\codegen\codegen.c" -o "%BUILD_DIR%\codegen.o"
 if errorlevel 1 exit /b 1
 
-echo [8/8] Linking minic.exe...
-gcc -std=gnu99 -Wall -Wextra -I"%ROOT_DIR%\src\ast" -I"%ROOT_DIR%\src\symbol_table" -I"%ROOT_DIR%\src\semantic" -I"%ROOT_DIR%\src\codegen" "%ROOT_DIR%\src\main.c" "%BUILD_DIR%\ast.o" "%BUILD_DIR%\parser.tab.o" "%BUILD_DIR%\lex_bison.o" "%BUILD_DIR%\symbol_table.o" "%BUILD_DIR%\semantic.o" "%BUILD_DIR%\codegen.o" -o "%BUILD_DIR%\minic.exe"
+echo [8/8] Linking compiler.exe...
+gcc -std=gnu99 -Wall -Wextra -I"%BUILD_DIR%" -I"%ROOT_DIR%\src\ast" -I"%ROOT_DIR%\src\symbol_table" -I"%ROOT_DIR%\src\semantic" -I"%ROOT_DIR%\src\codegen" "%ROOT_DIR%\src\main.c" "%BUILD_DIR%\ast.o" "%BUILD_DIR%\parser.tab.o" "%BUILD_DIR%\lex_bison.o" "%BUILD_DIR%\symbol_table.o" "%BUILD_DIR%\semantic.o" "%BUILD_DIR%\codegen.o" -o "%BUILD_DIR%\compiler.exe"
 if errorlevel 1 exit /b 1
 
-echo [SUCCESS] Built lexer_test.exe, parser_test.exe, and minic.exe
+echo [SUCCESS] Built lexer_test.exe, parser_test.exe, and compiler.exe
 
 if /I "%~1"=="test" (
     powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT_DIR%\tests\run_lexer_tests.ps1"
@@ -101,6 +101,8 @@ if /I "%~1"=="test" (
     powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT_DIR%\tests\run_semantic_tests.ps1"
     if errorlevel 1 exit /b 1
     powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT_DIR%\tests\run_tac_tests.ps1"
+    if errorlevel 1 exit /b 1
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT_DIR%\tests\run_integration_tests.ps1"
     exit /b !ERRORLEVEL!
 )
 
