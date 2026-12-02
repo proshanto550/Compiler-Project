@@ -1,4 +1,0 @@
-int 123abc = 5;          // identifier starts with a digit
-float f = 3.14.15;       // malformed float
-/* unclosed comment
-bool ok = false;
