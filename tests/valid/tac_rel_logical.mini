@@ -1,0 +1,6 @@
+int x = 4;
+int y = 9;
+bool r1 = x < y && y >= 9;
+bool r2 = !(x == y) || (x != 0) && (y > x) && (x <= 4);
+print(r1);
+print(r2);

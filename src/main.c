@@ -4,6 +4,7 @@
 #include "ast.h"
 #include "symbol_table.h"
 #include "semantic.h"
+#include "codegen.h"
 
 extern FILE *yyin;
 extern int lexical_error_count;
@@ -13,20 +14,34 @@ extern ASTNode *ast_root;
 int yyparse(void);
 void lexer_reset_state(void);
 
+static void print_usage(const char *prog) {
+    fprintf(stderr, "Usage: %s [--ast] [--sym] [--no-tac] [-o <out.tac>] [source_file.mini]\n", prog);
+}
+
 int main(int argc, char *argv[]) {
     const char *input_path = NULL;
+    const char *output_path = NULL;
     int print_ast = 0;
     int print_sym = 0;
+    int emit_tac = 1;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--ast") == 0) {
             print_ast = 1;
         } else if (strcmp(argv[i], "--sym") == 0) {
             print_sym = 1;
+        } else if (strcmp(argv[i], "--no-tac") == 0) {
+            emit_tac = 0;
+        } else if (strcmp(argv[i], "-o") == 0) {
+            if (i + 1 >= argc) {
+                print_usage(argv[0]);
+                return EXIT_FAILURE;
+            }
+            output_path = argv[++i];
         } else if (!input_path) {
             input_path = argv[i];
         } else {
-            fprintf(stderr, "Usage: %s [--ast] [--sym] [source_file.mini]\n", argv[0]);
+            print_usage(argv[0]);
             return EXIT_FAILURE;
         }
     }
@@ -76,8 +91,23 @@ int main(int argc, char *argv[]) {
     if (print_sym) {
         symtab_print(st);
     }
-    if (!print_ast && !print_sym) {
-        printf("Lexical, syntax, and semantic analysis succeeded.\n");
+
+    if (emit_tac) {
+        FILE *out = stdout;
+        if (output_path) {
+            out = fopen(output_path, "wb");
+            if (!out) {
+                fprintf(stderr, "Error: Could not open output file '%s'.\n", output_path);
+                symtab_destroy(st);
+                ast_free(ast_root);
+                ast_root = NULL;
+                return EXIT_FAILURE;
+            }
+        }
+        codegen_generate(ast_root, out);
+        if (output_path) {
+            fclose(out);
+        }
     }
 
     symtab_destroy(st);

@@ -13,6 +13,7 @@ PAR_SRC    := src/parser/parser.y
 AST_SRC    := src/ast/ast.c
 SYM_SRC    := src/symbol_table/symbol_table.c
 SEM_SRC    := src/semantic/semantic.c
+CG_SRC     := src/codegen/codegen.c
 
 LEX_GEN    := $(BUILD_DIR)/lex.yy.c
 PAR_GEN_C  := $(BUILD_DIR)/parser.tab.c
@@ -59,13 +60,17 @@ $(BUILD_DIR)/symbol_table.o: $(SYM_SRC) src/symbol_table/symbol_table.h src/ast/
 $(BUILD_DIR)/semantic.o: $(SEM_SRC) src/semantic/semantic.h src/symbol_table/symbol_table.h src/ast/ast.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -Isrc/ast -Isrc/symbol_table -Isrc/semantic -c $(SEM_SRC) -o $@
 
-$(MAIN_TARGET): $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o $(BUILD_DIR)/symbol_table.o $(BUILD_DIR)/semantic.o src/main.c
-	$(CC) $(CFLAGS) -Isrc/ast -Isrc/symbol_table -Isrc/semantic src/main.c $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o $(BUILD_DIR)/symbol_table.o $(BUILD_DIR)/semantic.o -o $@
+$(BUILD_DIR)/codegen.o: $(CG_SRC) src/codegen/codegen.h src/symbol_table/symbol_table.h src/ast/ast.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -Isrc/ast -Isrc/symbol_table -Isrc/codegen -c $(CG_SRC) -o $@
+
+$(MAIN_TARGET): $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o $(BUILD_DIR)/symbol_table.o $(BUILD_DIR)/semantic.o $(BUILD_DIR)/codegen.o src/main.c
+	$(CC) $(CFLAGS) -Isrc/ast -Isrc/symbol_table -Isrc/semantic -Isrc/codegen src/main.c $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o $(BUILD_DIR)/symbol_table.o $(BUILD_DIR)/semantic.o $(BUILD_DIR)/codegen.o -o $@
 
 test: $(LEX_TARGET) $(PAR_TARGET) $(MAIN_TARGET)
 	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_lexer_tests.ps1
 	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_parser_tests.ps1
 	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_semantic_tests.ps1
+	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_tac_tests.ps1
 
 clean:
 	@if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"

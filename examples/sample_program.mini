@@ -1,0 +1,20 @@
+int n = 5;
+int sum = 0;
+float avg = 0.0;
+bool done = false;
+
+while (n > 0) {
+    if (n % 2 == 0) {
+        sum = sum + n * 2;
+    } else {
+        sum = sum + n;
+    }
+    n = n - 1;
+}
+
+done = (sum > 10) && !done;
+if (done) {
+    print(sum);
+} else {
+    print(avg);
+}
