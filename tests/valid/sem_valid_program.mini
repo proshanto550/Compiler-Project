@@ -1,0 +1,17 @@
+int count = 0;
+float rate = 1.5;
+bool active = true;
+
+count = count + 5 * 2;
+rate = rate / 0.5;
+active = (count > 5) && !(rate < 1.0) || (count == 10);
+
+if (active) {
+    print(count);
+} else {
+    print(rate);
+}
+
+while (count > 0) {
+    count = count - 1;
+}

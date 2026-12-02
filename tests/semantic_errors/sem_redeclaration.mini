@@ -1,0 +1,7 @@
+int count = 1;
+int count = 2;
+
+if (true) {
+    float temp = 1.0;
+    bool temp = false;
+}

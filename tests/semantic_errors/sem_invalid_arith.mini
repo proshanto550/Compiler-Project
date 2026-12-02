@@ -1,0 +1,8 @@
+int i = 5;
+float f = 2.0;
+bool b = true;
+
+int r1 = i + f;
+int r2 = i + b;
+float r3 = f % i;
+bool r4 = -b;

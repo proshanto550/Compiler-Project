@@ -1,0 +1,9 @@
+if (true) {
+    int secret = 42;
+}
+print(secret);
+
+while (false) {
+    bool loop_var = true;
+}
+loop_var = false;

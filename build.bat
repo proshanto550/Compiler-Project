@@ -3,7 +3,7 @@ setlocal enabledelayedexpansion
 
 REM ============================================================================
 REM Windows 11 Build Script for Mini Language Compiler
-REM Phase 3: Builds both build\lexer_test.exe and build\parser_test.exe
+REM Phase 5: Builds lexer_test.exe, parser_test.exe, and minic.exe
 REM ============================================================================
 
 set "ROOT_DIR=%~dp0"
@@ -16,7 +16,6 @@ if /I "%~1"=="clean" (
     exit /b 0
 )
 
-REM Ensure GnuWin32 bin (bison/m4) is available if not already on PATH
 where bison >nul 2>nul
 if errorlevel 1 (
     if exist "C:\GnuWin32\bin\bison.exe" (
@@ -29,13 +28,11 @@ if errorlevel 1 (
     echo [ERROR] bison not found in PATH or C:\GnuWin32\bin.
     exit /b 1
 )
-
 where flex >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] flex not found in PATH.
     exit /b 1
 )
-
 where gcc >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] gcc not found in PATH.
@@ -44,7 +41,7 @@ if errorlevel 1 (
 
 if not exist "%BUILD_DIR%" mkdir "%BUILD_DIR%"
 
-echo [1/6] Generating parser with Bison...
+echo [1/7] Generating parser with Bison...
 pushd "%BUILD_DIR%"
 bison -d -v ..\src\parser\parser.y
 if errorlevel 1 (
@@ -53,7 +50,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [2/6] Generating lexical analyzer with Flex...
+echo [2/7] Generating lexical analyzer with Flex...
 flex ..\src\lexer\lexer.l
 if errorlevel 1 (
     popd
@@ -62,32 +59,42 @@ if errorlevel 1 (
 )
 popd
 
-echo [3/6] Compiling standalone lexer (lexer_test.exe)...
+echo [3/7] Compiling standalone lexer (lexer_test.exe)...
 gcc -std=gnu99 -Wall -Wextra -Wno-unused-function -Wno-unused-label -I"%ROOT_DIR%\src\lexer" -c "%BUILD_DIR%\lex.yy.c" -o "%BUILD_DIR%\lex_standalone.o"
 if errorlevel 1 exit /b 1
 gcc -std=gnu99 -Wall -Wextra -I"%ROOT_DIR%\src\lexer" "%ROOT_DIR%\src\lexer\lexer_main.c" "%BUILD_DIR%\lex_standalone.o" -o "%BUILD_DIR%\lexer_test.exe"
 if errorlevel 1 exit /b 1
 
-echo [4/6] Compiling Bison-integrated lexer...
+echo [4/7] Compiling Bison-integrated lexer and parser...
 gcc -std=gnu99 -DUSE_BISON -Wall -Wextra -Wno-unused-function -Wno-unused-label -I"%BUILD_DIR%" -I"%ROOT_DIR%\src\lexer" -c "%BUILD_DIR%\lex.yy.c" -o "%BUILD_DIR%\lex_bison.o"
 if errorlevel 1 exit /b 1
-
-echo [5/6] Compiling AST and Bison parser...
 gcc -std=gnu99 -Wall -Wextra -I"%ROOT_DIR%\src\ast" -c "%ROOT_DIR%\src\ast\ast.c" -o "%BUILD_DIR%\ast.o"
 if errorlevel 1 exit /b 1
 gcc -std=gnu99 -Wall -Wextra -I"%BUILD_DIR%" -I"%ROOT_DIR%\src\ast" -c "%BUILD_DIR%\parser.tab.c" -o "%BUILD_DIR%\parser.tab.o"
 if errorlevel 1 exit /b 1
 
-echo [6/6] Linking parser_test.exe...
+echo [5/7] Linking parser_test.exe...
 gcc -std=gnu99 -Wall -Wextra -I"%ROOT_DIR%\src\ast" "%ROOT_DIR%\src\parser\parser_main.c" "%BUILD_DIR%\ast.o" "%BUILD_DIR%\parser.tab.o" "%BUILD_DIR%\lex_bison.o" -o "%BUILD_DIR%\parser_test.exe"
 if errorlevel 1 exit /b 1
 
-echo [SUCCESS] Built "%BUILD_DIR%\lexer_test.exe" and "%BUILD_DIR%\parser_test.exe"
+echo [6/7] Compiling symbol table and semantic analyzer...
+gcc -std=gnu99 -Wall -Wextra -I"%ROOT_DIR%\src\ast" -I"%ROOT_DIR%\src\symbol_table" -c "%ROOT_DIR%\src\symbol_table\symbol_table.c" -o "%BUILD_DIR%\symbol_table.o"
+if errorlevel 1 exit /b 1
+gcc -std=gnu99 -Wall -Wextra -I"%ROOT_DIR%\src\ast" -I"%ROOT_DIR%\src\symbol_table" -I"%ROOT_DIR%\src\semantic" -c "%ROOT_DIR%\src\semantic\semantic.c" -o "%BUILD_DIR%\semantic.o"
+if errorlevel 1 exit /b 1
+
+echo [7/7] Linking minic.exe...
+gcc -std=gnu99 -Wall -Wextra -I"%ROOT_DIR%\src\ast" -I"%ROOT_DIR%\src\symbol_table" -I"%ROOT_DIR%\src\semantic" "%ROOT_DIR%\src\main.c" "%BUILD_DIR%\ast.o" "%BUILD_DIR%\parser.tab.o" "%BUILD_DIR%\lex_bison.o" "%BUILD_DIR%\symbol_table.o" "%BUILD_DIR%\semantic.o" -o "%BUILD_DIR%\minic.exe"
+if errorlevel 1 exit /b 1
+
+echo [SUCCESS] Built lexer_test.exe, parser_test.exe, and minic.exe
 
 if /I "%~1"=="test" (
     powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT_DIR%\tests\run_lexer_tests.ps1"
     if errorlevel 1 exit /b 1
     powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT_DIR%\tests\run_parser_tests.ps1"
+    if errorlevel 1 exit /b 1
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%ROOT_DIR%\tests\run_semantic_tests.ps1"
     exit /b !ERRORLEVEL!
 )
 

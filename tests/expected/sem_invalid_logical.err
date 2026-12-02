@@ -1,0 +1,4 @@
+Semantic Error at line 5: Invalid operand types for logical operator '&&': expected bool and bool, got int and bool.
+Semantic Error at line 6: Invalid operand types for logical operator '||': expected bool and bool, got bool and float.
+Semantic Error at line 7: Invalid operand type for logical operator '!': expected bool, got int.
+Compilation failed (3 semantic error(s)).

@@ -1,0 +1,14 @@
+int x = 10;
+float y = 2.0;
+
+if (x) {
+    print(x);
+}
+
+while (x + 1) {
+    x = x - 1;
+}
+
+if (x == true) {
+    print(y);
+}

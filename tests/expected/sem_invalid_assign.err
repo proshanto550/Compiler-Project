@@ -1,0 +1,6 @@
+Semantic Error at line 1: Type mismatch: cannot initialize int variable 'a' with bool expression.
+Semantic Error at line 2: Type mismatch: cannot initialize float variable 'f' with int expression.
+Semantic Error at line 3: Type mismatch: cannot initialize bool variable 'b' with int expression.
+Semantic Error at line 5: Cannot assign float expression to int variable 'x'.
+Semantic Error at line 6: Cannot assign bool expression to int variable 'x'.
+Compilation failed (5 semantic error(s)).

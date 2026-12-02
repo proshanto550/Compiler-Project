@@ -1,0 +1,19 @@
+int x = 10;
+bool ok = true;
+
+if (ok) {
+    int y = x + 5;
+    {
+        float x = 2.5;
+        print(x);
+    }
+    x = y + 1;
+    print(x);
+}
+
+while (x > 0) {
+    int step = 2;
+    x = x - step;
+}
+
+print(x);

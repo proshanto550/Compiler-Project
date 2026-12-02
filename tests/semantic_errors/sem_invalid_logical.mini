@@ -1,0 +1,7 @@
+int i = 1;
+float f = 2.5;
+bool b = true;
+
+bool c1 = i && b;
+bool c2 = b || f;
+bool c3 = !i;

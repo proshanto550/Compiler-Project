@@ -1,0 +1,5 @@
+Semantic Error at line 5: Type mismatch for arithmetic operator '+': cannot mix int and float without explicit conversion.
+Semantic Error at line 6: Invalid operand types for arithmetic operator '+': got int and bool (expected numeric).
+Semantic Error at line 7: Invalid operand types for modulo operator '%': expected int and int, got float and int.
+Semantic Error at line 8: Invalid operand type for unary '-': expected numeric (int or float), got bool.
+Compilation failed (4 semantic error(s)).

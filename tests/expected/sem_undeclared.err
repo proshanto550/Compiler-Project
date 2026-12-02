@@ -1,0 +1,4 @@
+Semantic Error at line 2: Variable 'b' is not declared.
+Semantic Error at line 3: Variable 'missing' is not declared.
+Semantic Error at line 4: Variable 'unknown_var' is not declared.
+Compilation failed (3 semantic error(s)).

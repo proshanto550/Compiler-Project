@@ -1,0 +1,4 @@
+Semantic Error at line 4: Invalid condition in 'if' statement: expected bool, got int.
+Semantic Error at line 8: Invalid condition in 'while' loop: expected bool, got int.
+Semantic Error at line 12: Type mismatch for equality operator '==': cannot compare int and bool.
+Compilation failed (3 semantic error(s)).

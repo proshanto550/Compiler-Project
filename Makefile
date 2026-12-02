@@ -11,17 +11,20 @@ BUILD_DIR  := build
 LEX_SRC    := src/lexer/lexer.l
 PAR_SRC    := src/parser/parser.y
 AST_SRC    := src/ast/ast.c
+SYM_SRC    := src/symbol_table/symbol_table.c
+SEM_SRC    := src/semantic/semantic.c
 
 LEX_GEN    := $(BUILD_DIR)/lex.yy.c
 PAR_GEN_C  := $(BUILD_DIR)/parser.tab.c
 PAR_GEN_H  := $(BUILD_DIR)/parser.tab.h
 
-LEX_TARGET := $(BUILD_DIR)/lexer_test.exe
-PAR_TARGET := $(BUILD_DIR)/parser_test.exe
+LEX_TARGET  := $(BUILD_DIR)/lexer_test.exe
+PAR_TARGET  := $(BUILD_DIR)/parser_test.exe
+MAIN_TARGET := $(BUILD_DIR)/minic.exe
 
 .PHONY: all clean test
 
-all: $(LEX_TARGET) $(PAR_TARGET)
+all: $(LEX_TARGET) $(PAR_TARGET) $(MAIN_TARGET)
 
 $(BUILD_DIR):
 	@if not exist "$(BUILD_DIR)" mkdir "$(BUILD_DIR)"
@@ -50,9 +53,19 @@ $(BUILD_DIR)/parser.tab.o: $(PAR_GEN_C) src/ast/ast.h
 $(PAR_TARGET): $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o src/parser/parser_main.c
 	$(CC) $(CFLAGS) -Isrc/ast src/parser/parser_main.c $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o -o $@
 
-test: $(LEX_TARGET) $(PAR_TARGET)
+$(BUILD_DIR)/symbol_table.o: $(SYM_SRC) src/symbol_table/symbol_table.h src/ast/ast.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -Isrc/ast -Isrc/symbol_table -c $(SYM_SRC) -o $@
+
+$(BUILD_DIR)/semantic.o: $(SEM_SRC) src/semantic/semantic.h src/symbol_table/symbol_table.h src/ast/ast.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -Isrc/ast -Isrc/symbol_table -Isrc/semantic -c $(SEM_SRC) -o $@
+
+$(MAIN_TARGET): $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o $(BUILD_DIR)/symbol_table.o $(BUILD_DIR)/semantic.o src/main.c
+	$(CC) $(CFLAGS) -Isrc/ast -Isrc/symbol_table -Isrc/semantic src/main.c $(BUILD_DIR)/ast.o $(BUILD_DIR)/parser.tab.o $(BUILD_DIR)/lex_bison.o $(BUILD_DIR)/symbol_table.o $(BUILD_DIR)/semantic.o -o $@
+
+test: $(LEX_TARGET) $(PAR_TARGET) $(MAIN_TARGET)
 	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_lexer_tests.ps1
 	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_parser_tests.ps1
+	powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_semantic_tests.ps1
 
 clean:
 	@if exist "$(BUILD_DIR)" rmdir /s /q "$(BUILD_DIR)"
