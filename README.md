@@ -150,3 +150,54 @@ Whenever any lexical, syntax, or semantic error occurs, `compiler.exe` prints di
 ## Team Information
 - **Project Type:** Individual University Compiler Construction Lab Project
 - **Author:** CSE Undergraduate Student (Windows 11 Home)
+
+---
+
+## Web-Based Compiler IDE (`Frontend/` & `Backend/`)
+
+In addition to the terminal CLI, the project includes a full-stack web IDE powered by **React + Vite + Tailwind CSS + Monaco Editor** and **Node.js + Express** executing the real C/Flex/Bison compiler binary.
+
+### Local Web IDE Setup
+
+1. **Ensure the C/Flex/Bison compiler is built:**
+   ```powershell
+   .\build.bat
+   ```
+2. **Start the Backend (`Backend/`):**
+   ```powershell
+   cd Backend
+   copy .env.example .env
+   npm install
+   npm start
+   ```
+   Backend runs at `http://localhost:5000` (`GET /api/health`, `POST /api/compile`).
+3. **Start the Frontend (`Frontend/`):**
+   ```powershell
+   cd Frontend
+   copy .env.example .env
+   npm install
+   npm run dev
+   ```
+   Open `http://localhost:5173`.
+
+### Environment Variables
+
+| Service | Variable | Example / Description |
+| :--- | :--- | :--- |
+| Backend | `PORT` | `5000` |
+| Backend | `CORS_ORIGIN` | `http://localhost:5173` (or your Netlify URL) |
+| Backend | `COMPILER_PATH` | Optional override path to compiler binary |
+| Backend | `COMPILE_TIMEOUT_MS` | `5000` |
+| Backend | `MAX_SOURCE_BYTES` | `65536` |
+| Frontend | `VITE_API_BASE_URL` | `http://localhost:5000` (or your Render URL) |
+
+### Deployment
+
+- **Backend on Render (Docker):**
+  1. Connect this repository to Render using `render.yaml` (or create a Web Service with **Runtime: Docker**, **Docker Context: `.`**, **Dockerfile Path: `Backend/Dockerfile`**).
+  2. `Backend/Dockerfile` installs `gcc`, `flex`, and `bison` on Linux, compiles `src/` into `/app/bin/compiler`, and runs `node src/server.js`.
+  3. Set `CORS_ORIGIN` in Render to your deployed Netlify URL.
+- **Frontend on Netlify:**
+  1. Connect this repository to Netlify with **Base directory: `Frontend`**, **Build command: `npm run build`**, **Publish directory: `dist`** (configured in `Frontend/netlify.toml`).
+  2. Set `VITE_API_BASE_URL` in Netlify environment variables to your deployed Render backend URL.
+

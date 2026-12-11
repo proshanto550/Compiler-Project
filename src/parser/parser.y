@@ -174,9 +174,9 @@ while_stmt
     ;
 
 print_stmt
-    : T_PRINT T_LPAREN expr T_RPAREN T_SEMICOLON
+    : T_PRINT expr T_SEMICOLON
       {
-          $$ = ast_new_print($3, @1.first_line);
+          $$ = ast_new_print($2, @1.first_line);
       }
     ;
 

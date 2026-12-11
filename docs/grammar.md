@@ -30,7 +30,7 @@
 
 <while_stmt>  ::= "while" "(" <expr> ")" <stmt>
 
-<print_stmt>  ::= "print" "(" <expr> ")" ";"
+<print_stmt>  ::= "print" <expr> ";"
 
 <expr>        ::= <expr> "||" <expr>
                 | <expr> "&&" <expr>

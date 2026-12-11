@@ -83,7 +83,7 @@ The compiler follows a classic modular front-end pipeline orchestrated by `src/m
 <if_stmt>     ::= "if" "(" <expr> ")" <stmt>
                 | "if" "(" <expr> ")" <stmt> "else" <stmt>
 <while_stmt>  ::= "while" "(" <expr> ")" <stmt>
-<print_stmt>  ::= "print" "(" <expr> ")" ";"
+<print_stmt>  ::= "print" <expr> ";"
 ```
 
 ### 6.2 Operator Precedence & Associativity (Lowest to Highest)

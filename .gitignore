@@ -8,6 +8,13 @@ parser.tab.c
 parser.tab.h
 parser.output
 
+# Web IDE (Node / Vite)
+node_modules/
+Frontend/dist/
+.env
+Backend/.env
+Frontend/.env
+
 # Editor / OS artifacts
 .vscode/
 *.swp

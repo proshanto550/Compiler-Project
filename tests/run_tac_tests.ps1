@@ -37,7 +37,8 @@ $tacTests = @(
     @{ Name = "tac_arith_precedence"; Input = "tests\valid\tac_arith_precedence.mini"; Expected = "tests\expected\tac_arith_precedence.tac" },
     @{ Name = "tac_rel_logical";      Input = "tests\valid\tac_rel_logical.mini";      Expected = "tests\expected\tac_rel_logical.tac" },
     @{ Name = "tac_if_else";          Input = "tests\valid\tac_if_else.mini";          Expected = "tests\expected\tac_if_else.tac" },
-    @{ Name = "tac_while_nested";     Input = "tests\valid\tac_while_nested.mini";     Expected = "tests\expected\tac_while_nested.tac" }
+    @{ Name = "tac_while_nested";     Input = "tests\valid\tac_while_nested.mini";     Expected = "tests\expected\tac_while_nested.tac" },
+    @{ Name = "tac_print_unparen";    Input = "tests\valid\tac_print_unparen.mini";    Expected = "tests\expected\tac_print_unparen.tac" }
 )
 
 foreach ($t in $tacTests) {
