@@ -14,7 +14,7 @@ export default function App() {
   const [selectedExampleId, setSelectedExampleId] = useState(SAMPLE_PROGRAMS[0].id);
   const [fileName, setFileName] = useState(SAMPLE_PROGRAMS[0].fileName);
   const [code, setCode] = useState(SAMPLE_PROGRAMS[0].code);
-  const [activeTab, setActiveTab] = useState('compilation');
+  const [activeTab, setActiveTab] = useState('tac');
   const [showDocs, setShowDocs] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
 
@@ -36,11 +36,7 @@ export default function App() {
     setFileName(example.fileName);
     setCode(example.code);
     clearOutput();
-    setActiveTab('compilation');
-  }
-
-  function handleCodeChange(newCode) {
-    setCode(newCode);
+    setActiveTab('tac');
   }
 
   function handleFormat() {
@@ -56,19 +52,19 @@ export default function App() {
   async function handleCompile() {
     const data = await compile(code);
     if (!data) {
-      setActiveTab('compilation');
+      setActiveTab('console');
       return;
     }
+    const hasErrors =
+      data.errors.lexical.length > 0 ||
+      data.errors.syntax.length > 0 ||
+      data.errors.semantic.length > 0;
     if (data.success) {
       setActiveTab('tac');
-    } else if (data.lexicalErrors?.length > 0) {
-      setActiveTab('lexical');
-    } else if (data.syntaxErrors?.length > 0) {
-      setActiveTab('syntax');
-    } else if (data.semanticErrors?.length > 0) {
-      setActiveTab('semantic');
+    } else if (hasErrors) {
+      setActiveTab('errors');
     } else {
-      setActiveTab('compilation');
+      setActiveTab('console');
     }
   }
 
@@ -84,7 +80,7 @@ export default function App() {
       <main className="flex-1 min-h-0 p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
         <EditorPane
           code={code}
-          onChange={handleCodeChange}
+          onChange={setCode}
           fileName={fileName}
           theme={theme}
           fontSize={fontSize}

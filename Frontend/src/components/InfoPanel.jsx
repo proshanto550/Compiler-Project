@@ -1,7 +1,7 @@
 export function InfoPanel({ sourceCode, result, isCompiling }) {
   const totalLines = sourceCode === '' ? 0 : sourceCode.replace(/\r\n/g, '\n').split('\n').length;
   const totalErrors =
-    result.lexicalErrors.length + result.syntaxErrors.length + result.semanticErrors.length;
+    result.errors.lexical.length + result.errors.syntax.length + result.errors.semantic.length;
 
   let statusText = 'Ready';
   let statusColor = 'text-slate-600 dark:text-slate-300';

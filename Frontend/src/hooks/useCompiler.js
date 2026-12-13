@@ -3,55 +3,59 @@ import { compileCode } from '../services/api';
 
 const INITIAL_RESULT = {
   success: null,
-  compilationOutput: '',
-  lexicalErrors: [],
-  syntaxErrors: [],
-  semanticErrors: [],
+  tokens: [],
+  ast: null,
+  symbolTable: [],
+  errors: {
+    lexical: [],
+    syntax: [],
+    semantic: []
+  },
   tac: '',
+  console: [],
   executionTime: null
 };
 
 export function useCompiler() {
   const [result, setResult] = useState(INITIAL_RESULT);
   const [isCompiling, setIsCompiling] = useState(false);
-  const [networkError, setNetworkError] = useState('');
 
   const compile = useCallback(async (sourceCode) => {
     setIsCompiling(true);
-    setNetworkError('');
     try {
       const data = await compileCode(sourceCode);
-      setResult({
+      const normalized = {
         success: Boolean(data.success),
-        compilationOutput: data.compilationOutput || '',
-        lexicalErrors: Array.isArray(data.lexicalErrors) ? data.lexicalErrors : [],
-        syntaxErrors: Array.isArray(data.syntaxErrors) ? data.syntaxErrors : [],
-        semanticErrors: Array.isArray(data.semanticErrors) ? data.semanticErrors : [],
+        tokens: Array.isArray(data.tokens) ? data.tokens : [],
+        ast: data.ast || null,
+        symbolTable: Array.isArray(data.symbolTable) ? data.symbolTable : [],
+        errors: {
+          lexical: Array.isArray(data.errors?.lexical) ? data.errors.lexical : [],
+          syntax: Array.isArray(data.errors?.syntax) ? data.errors.syntax : [],
+          semantic: Array.isArray(data.errors?.semantic) ? data.errors.semantic : []
+        },
         tac: data.tac || '',
+        console: Array.isArray(data.console) ? data.console : [],
         executionTime: typeof data.executionTime === 'number' ? data.executionTime : null
-      });
-      return data;
+      };
+      setResult(normalized);
+      return normalized;
     } catch (err) {
-      setNetworkError(err.message || 'Failed to connect to compiler backend.');
-      setResult({
+      const failed = {
+        ...INITIAL_RESULT,
         success: false,
-        compilationOutput: err.message || 'Failed to connect to compiler backend.',
-        lexicalErrors: [],
-        syntaxErrors: [],
-        semanticErrors: [],
-        tac: '',
-        executionTime: null
-      });
-      return null;
+        console: [{ level: 'ERROR', message: err.message || 'Failed to connect to compiler backend.' }]
+      };
+      setResult(failed);
+      return failed;
     } finally {
       setIsCompiling(false);
     }
   }, []);
 
   const clearOutput = useCallback(() => {
-    setNetworkError('');
     setResult(INITIAL_RESULT);
   }, []);
 
-  return { result, isCompiling, networkError, compile, clearOutput };
+  return { result, isCompiling, compile, clearOutput };
 }

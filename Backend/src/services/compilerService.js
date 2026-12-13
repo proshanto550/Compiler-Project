@@ -9,10 +9,9 @@ const DEFAULT_TIMEOUT_MS = Number(process.env.COMPILE_TIMEOUT_MS) || 5000;
 const MAX_BUFFER_BYTES = 1024 * 1024;
 
 function parseDiagnostics(stderrText, tempFilePath) {
-  const lexicalErrors = [];
-  const syntaxErrors = [];
-  const semanticErrors = [];
-  const otherMessages = [];
+  const lexical = [];
+  const syntax = [];
+  const semantic = [];
 
   const sanitized = (stderrText || '').split(tempFilePath).join('source.mini');
   const lines = sanitized
@@ -22,34 +21,189 @@ function parseDiagnostics(stderrText, tempFilePath) {
 
   for (const line of lines) {
     let match;
-
     if ((match = line.match(/^Lexical Error \[line (\d+)(?:, col (\d+))?\]:\s*(.+)$/))) {
-      lexicalErrors.push({
+      lexical.push({
+        type: 'Lexical Error',
         line: Number(match[1]),
         col: match[2] ? Number(match[2]) : null,
         message: match[3],
         raw: line
       });
     } else if ((match = line.match(/^Syntax Error \[line (\d+)(?:, col (\d+))?\]:\s*(.+)$/))) {
-      syntaxErrors.push({
+      syntax.push({
+        type: 'Syntax Error',
         line: Number(match[1]),
         col: match[2] ? Number(match[2]) : null,
         message: match[3],
         raw: line
       });
     } else if ((match = line.match(/^Semantic Error at line (\d+):\s*(.+)$/))) {
-      semanticErrors.push({
+      semantic.push({
+        type: 'Semantic Error',
         line: Number(match[1]),
         col: null,
         message: match[2],
         raw: line
       });
-    } else {
-      otherMessages.push(line);
     }
   }
 
-  return { lexicalErrors, syntaxErrors, semanticErrors, otherMessages, sanitized };
+  return { lexical, syntax, semantic };
+}
+
+function parseAstLines(astLines) {
+  if (!astLines.length) return null;
+  const root = { label: astLines[0].trim(), children: [] };
+  const stack = [{ indent: 0, node: root }];
+
+  for (let i = 1; i < astLines.length; i++) {
+    const raw = astLines[i];
+    if (!raw.trim()) continue;
+    const indent = raw.match(/^ */)[0].length;
+    const node = { label: raw.trim(), children: [] };
+
+    while (stack.length > 1 && stack[stack.length - 1].indent >= indent) {
+      stack.pop();
+    }
+    stack[stack.length - 1].node.children.push(node);
+    stack.push({ indent, node });
+  }
+  return root;
+}
+
+function parseStdoutSections(stdoutText) {
+  const lines = (stdoutText || '').replace(/\r\n/g, '\n').split('\n');
+  const tokens = [];
+  const astLines = [];
+  const symbolTable = [];
+  const tacLines = [];
+
+  let section = 'none';
+
+  for (const line of lines) {
+    if (line === '=== Tokens ===') {
+      section = 'tokens';
+      continue;
+    }
+    if (line === 'ProgramNode') {
+      section = 'ast';
+      astLines.push(line);
+      continue;
+    }
+    if (line === '=== Symbol Table ===') {
+      section = 'symbols';
+      continue;
+    }
+
+    if (section === 'tokens') {
+      const m = line.match(/^LINE\s+(\d+)\s+COL\s+(\d+)\s+(\S+)\s+lexeme="(.*)"$/);
+      if (m) {
+        tokens.push({
+          line: Number(m[1]),
+          col: Number(m[2]),
+          type: m[3],
+          lexeme: m[4]
+        });
+      }
+    } else if (section === 'ast') {
+      astLines.push(line);
+    } else if (section === 'symbols') {
+      if (line.startsWith('Name ') || line.startsWith('---')) {
+        continue;
+      }
+      const m = line.trim().match(/^(\S+)\s+(\S+)\s+(\d+)\s+(\d+)\s+(\d+)$/);
+      if (m) {
+        symbolTable.push({
+          name: m[1],
+          type: m[2],
+          scopeLevel: Number(m[3]),
+          scopeId: Number(m[4]),
+          line: Number(m[5])
+        });
+      } else if (line.trim() !== '') {
+        section = 'tac';
+        tacLines.push(line);
+      }
+    } else if (section === 'tac') {
+      if (line.trim() !== '') {
+        tacLines.push(line);
+      }
+    }
+  }
+
+  return {
+    tokens,
+    ast: parseAstLines(astLines),
+    symbolTable,
+    tac: tacLines.join('\n').trimEnd()
+  };
+}
+
+function buildConsoleLogs({ errors, tokens, ast, symbolTable, tac, success, timedOut, executionTime }) {
+  const logs = [{ level: 'INFO', message: 'Compilation started.' }];
+
+  if (timedOut) {
+    logs.push({ level: 'ERROR', message: 'Compilation timed out.' });
+    return logs;
+  }
+
+  if (errors.lexical.length > 0) {
+    logs.push({
+      level: 'ERROR',
+      message: `Lexical analysis failed with ${errors.lexical.length} error(s).`
+    });
+  } else {
+    logs.push({
+      level: 'INFO',
+      message: `Lexical analysis completed (${tokens.length} token(s)).`
+    });
+  }
+
+  if (errors.syntax.length > 0) {
+    logs.push({
+      level: 'ERROR',
+      message: `Syntax analysis failed with ${errors.syntax.length} error(s).`
+    });
+    return logs;
+  }
+
+  if (errors.lexical.length > 0) {
+    logs.push({ level: 'ERROR', message: 'Compilation halted due to lexical errors.' });
+    return logs;
+  }
+
+  logs.push({ level: 'INFO', message: 'Syntax analysis completed.' });
+  if (ast) {
+    logs.push({ level: 'INFO', message: 'AST constructed successfully.' });
+  }
+
+  if (errors.semantic.length > 0) {
+    logs.push({
+      level: 'ERROR',
+      message: `Semantic analysis failed with ${errors.semantic.length} error(s).`
+    });
+    return logs;
+  }
+
+  logs.push({ level: 'INFO', message: 'Semantic analysis completed.' });
+  logs.push({
+    level: 'INFO',
+    message: `Symbol table generated (${symbolTable.length} symbol(s)).`
+  });
+
+  if (success) {
+    const tacCount = tac ? tac.split('\n').length : 0;
+    logs.push({
+      level: 'INFO',
+      message: `TAC generated successfully (${tacCount} instruction(s)).`
+    });
+    logs.push({
+      level: 'SUCCESS',
+      message: `Compilation completed in ${executionTime} ms.`
+    });
+  }
+
+  return logs;
 }
 
 function runCompilerBinary(compilerPath, filePath) {
@@ -57,7 +211,7 @@ function runCompilerBinary(compilerPath, filePath) {
     const startNs = process.hrtime.bigint();
     execFile(
       compilerPath,
-      [filePath],
+      ['--tokens', '--ast', '--symbols', '--tac', filePath],
       {
         timeout: DEFAULT_TIMEOUT_MS,
         maxBuffer: MAX_BUFFER_BYTES,
@@ -96,35 +250,48 @@ async function compileSource(sourceCode) {
     if (result.timedOut) {
       return {
         success: false,
-        compilationOutput: 'Compilation timed out.',
-        lexicalErrors: [],
-        syntaxErrors: [],
-        semanticErrors: [],
+        tokens: [],
+        ast: null,
+        symbolTable: [],
+        errors: { lexical: [], syntax: [], semantic: [] },
         tac: '',
+        console: buildConsoleLogs({
+          errors: { lexical: [], syntax: [], semantic: [] },
+          tokens: [],
+          ast: null,
+          symbolTable: [],
+          tac: '',
+          success: false,
+          timedOut: true,
+          executionTime: result.executionTime
+        }),
         executionTime: result.executionTime
       };
     }
 
-    const { lexicalErrors, syntaxErrors, semanticErrors, sanitized } = parseDiagnostics(
-      result.stderr,
-      tempFilePath
-    );
+    const errors = parseDiagnostics(result.stderr, tempFilePath);
+    const { tokens, ast, symbolTable, tac } = parseStdoutSections(result.stdout);
 
-    const totalErrors = lexicalErrors.length + syntaxErrors.length + semanticErrors.length;
+    const totalErrors = errors.lexical.length + errors.syntax.length + errors.semantic.length;
     const success = result.exitCode === 0 && totalErrors === 0;
-    const tac = success ? result.stdout.replace(/\r\n/g, '\n').trimEnd() : '';
-
-    const compilationOutput = success
-      ? 'Compilation succeeded (0 errors). Three Address Code generated.'
-      : sanitized || 'Compilation failed.';
 
     return {
       success,
-      compilationOutput,
-      lexicalErrors,
-      syntaxErrors,
-      semanticErrors,
-      tac,
+      tokens,
+      ast: success ? ast : null,
+      symbolTable: success ? symbolTable : [],
+      errors,
+      tac: success ? tac : '',
+      console: buildConsoleLogs({
+        errors,
+        tokens,
+        ast: success ? ast : null,
+        symbolTable: success ? symbolTable : [],
+        tac: success ? tac : '',
+        success,
+        timedOut: false,
+        executionTime: result.executionTime
+      }),
       executionTime: result.executionTime
     };
   } finally {
