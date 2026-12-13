@@ -135,8 +135,16 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    if (print_ast) {
+        ast_print(ast_root, 0);
+    }
+
     SymbolTable *st = symtab_create();
     int semantic_errors = semantic_analyze(ast_root, st);
+
+    if (print_sym) {
+        symtab_print(st);
+    }
 
     if (semantic_errors > 0) {
         fprintf(stderr, "Compilation failed (%d semantic error(s)).\n", semantic_errors);
@@ -144,13 +152,6 @@ int main(int argc, char *argv[]) {
         ast_free(ast_root);
         ast_root = NULL;
         return EXIT_FAILURE;
-    }
-
-    if (print_ast) {
-        ast_print(ast_root, 0);
-    }
-    if (print_sym) {
-        symtab_print(st);
     }
 
     if (emit_tac) {

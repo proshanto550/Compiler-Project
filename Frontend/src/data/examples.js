@@ -2,7 +2,7 @@ export const SAMPLE_PROGRAMS = [
   {
     id: 'basic-arithmetic',
     name: 'Basic Variable Declaration & Arithmetic',
-    description: 'Variable declarations, assignments, arithmetic precedence, and print.',
+    description: 'Variable declarations, assignments, arithmetic precedence, and print statement.',
     category: 'Valid',
     fileName: 'basic.mini',
     code: `// Basic variable declarations & arithmetic precedence
@@ -17,7 +17,7 @@ print c;`
   {
     id: 'if-else',
     name: 'If-Else Statement',
-    description: 'Boolean expression, relational operator, if-else blocks, and print.',
+    description: 'Relational expressions, boolean conditions, if-else blocks, and print statements.',
     category: 'Valid',
     fileName: 'if_else.mini',
     code: `// Conditional branching with relational & logical operators
@@ -35,7 +35,7 @@ if (score >= 60 && score <= 100) {
   {
     id: 'while-loop',
     name: 'While Loop',
-    description: 'Variable initialization, relational condition, while loop, update, and print.',
+    description: 'Variable initialization, relational condition, variable update, and print.',
     category: 'Valid',
     fileName: 'while_loop.mini',
     code: `// Sum numbers from 1 to 5 using a while loop
@@ -74,10 +74,10 @@ print x;`
   {
     id: 'logical-expressions',
     name: 'Logical Expressions',
-    description: 'AND (&&), OR (||), NOT (!), boolean variables, and conditionals.',
+    description: 'Logical AND (&&), OR (||), NOT (!), boolean expressions, and conditionals.',
     category: 'Valid',
     fileName: 'logical.mini',
-    code: `// Logical AND, OR, NOT with boolean variables
+    code: `// Logical AND, OR, NOT with boolean expressions
 bool a = true;
 bool b = false;
 bool result = (a && !b) || false;
@@ -89,13 +89,12 @@ if (result && !b) {
 }`
   },
   {
-    id: 'complete-sample',
-    name: 'Complete Sample Program',
-    description: 'Official sample combining declarations, while loop, if-else, and print.',
+    id: 'official-sample',
+    name: 'Official Complete Sample Program',
+    description: 'Official sample program with declarations, while loop, if-else, and print.',
     category: 'Valid',
     fileName: 'sample_program.mini',
-    code: `// Complete sample program
-int n = 5;
+    code: `int n = 5;
 int sum = 0;
 float avg = 0.0;
 bool done = false;
@@ -111,18 +110,18 @@ while (n > 0) {
 
 done = (sum > 10) && !done;
 if (done) {
-    print sum;
+    print(sum);
 } else {
-    print avg;
+    print(avg);
 }`
   },
   {
     id: 'lexical-error',
     name: 'Lexical Error Example',
-    description: 'Includes unsupported symbols (@, $) detected by the Flex lexer.',
+    description: 'Includes an unsupported character (@) caught by the Flex lexer.',
     category: 'Invalid',
     fileName: 'lexical_error.mini',
-    code: `// Intentional lexical errors
+    code: `// Intentional lexical error
 int x = 10;
 int y = 20 @ 5;
 print x;`
@@ -130,7 +129,7 @@ print x;`
   {
     id: 'syntax-error',
     name: 'Syntax Error Example',
-    description: 'Missing semicolon detected by the Bison parser.',
+    description: 'Missing semicolon caught by the Bison parser.',
     category: 'Invalid',
     fileName: 'syntax_error.mini',
     code: `// Intentional syntax error (missing semicolon)
@@ -139,8 +138,8 @@ int b = 20;
 print b;`
   },
   {
-    id: 'semantic-undeclared',
-    name: 'Semantic Error (Undeclared Variable)',
+    id: 'undeclared-variable',
+    name: 'Undeclared Variable Example',
     description: 'Uses an undeclared variable caught by semantic analysis.',
     category: 'Invalid',
     fileName: 'sem_undeclared.mini',
@@ -150,14 +149,25 @@ b = a + 1;
 print missingVar;`
   },
   {
-    id: 'semantic-redecl-type',
-    name: 'Semantic Error (Redeclaration & Type Mismatch)',
-    description: 'Duplicate variable declaration and invalid type assignment.',
+    id: 'redeclaration-error',
+    name: 'Redeclaration Example',
+    description: 'Duplicate variable declaration in the same scope.',
     category: 'Invalid',
-    fileName: 'sem_type_redecl.mini',
-    code: `// Intentional redeclaration and type mismatch
+    fileName: 'sem_redeclaration.mini',
+    code: `// Intentional redeclaration in the same scope
 int count = 10;
 int count = 20;
-count = true;`
+print count;`
+  },
+  {
+    id: 'type-mismatch-error',
+    name: 'Type Mismatch Example',
+    description: 'Assigning a boolean value to an integer variable.',
+    category: 'Invalid',
+    fileName: 'sem_type_mismatch.mini',
+    code: `// Intentional type mismatch error
+int value = 10;
+value = true;
+print value;`
   }
 ];

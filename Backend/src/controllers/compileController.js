@@ -7,9 +7,20 @@ function errorResponse(message) {
     success: false,
     tokens: [],
     ast: null,
+    astNodeCount: 0,
     symbolTable: [],
+    semanticChecks: [],
     errors: { lexical: [], syntax: [], semantic: [] },
     tac: '',
+    tacLineCount: 0,
+    phases: {
+      lexical: 'Pending',
+      syntax: 'Pending',
+      ast: 'Pending',
+      symbolTable: 'Pending',
+      semantic: 'Pending',
+      tac: 'Pending'
+    },
     console: [{ level: 'ERROR', message }],
     executionTime: 0
   };

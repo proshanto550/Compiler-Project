@@ -14,7 +14,8 @@ export default function App() {
   const [selectedExampleId, setSelectedExampleId] = useState(SAMPLE_PROGRAMS[0].id);
   const [fileName, setFileName] = useState(SAMPLE_PROGRAMS[0].fileName);
   const [code, setCode] = useState(SAMPLE_PROGRAMS[0].code);
-  const [activeTab, setActiveTab] = useState('tac');
+  const [activePhase, setActivePhase] = useState('tac');
+  const [suppTab, setSuppTab] = useState('console');
   const [showDocs, setShowDocs] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
 
@@ -36,7 +37,8 @@ export default function App() {
     setFileName(example.fileName);
     setCode(example.code);
     clearOutput();
-    setActiveTab('tac');
+    setActivePhase('tac');
+    setSuppTab('console');
   }
 
   function handleFormat() {
@@ -52,19 +54,23 @@ export default function App() {
   async function handleCompile() {
     const data = await compile(code);
     if (!data) {
-      setActiveTab('console');
+      setSuppTab('console');
       return;
     }
-    const hasErrors =
-      data.errors.lexical.length > 0 ||
-      data.errors.syntax.length > 0 ||
-      data.errors.semantic.length > 0;
     if (data.success) {
-      setActiveTab('tac');
-    } else if (hasErrors) {
-      setActiveTab('errors');
+      setActivePhase('tac');
+      setSuppTab('console');
+    } else if (data.errors.lexical.length > 0) {
+      setActivePhase('lexical');
+      setSuppTab('errors');
+    } else if (data.errors.syntax.length > 0) {
+      setActivePhase('syntax');
+      setSuppTab('errors');
+    } else if (data.errors.semantic.length > 0) {
+      setActivePhase('semantic');
+      setSuppTab('errors');
     } else {
-      setActiveTab('console');
+      setSuppTab('console');
     }
   }
 
@@ -95,8 +101,10 @@ export default function App() {
         />
 
         <OutputPanel
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
+          activePhase={activePhase}
+          onSelectPhase={setActivePhase}
+          suppTab={suppTab}
+          onSelectSuppTab={setSuppTab}
           result={result}
           isCompiling={isCompiling}
           onClearOutput={clearOutput}

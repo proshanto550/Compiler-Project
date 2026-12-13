@@ -71,6 +71,17 @@ function parseAstLines(astLines) {
   return root;
 }
 
+function countAstNodes(node) {
+  if (!node) return 0;
+  let count = 1;
+  if (Array.isArray(node.children)) {
+    for (const child of node.children) {
+      count += countAstNodes(child);
+    }
+  }
+  return count;
+}
+
 function parseStdoutSections(stdoutText) {
   const lines = (stdoutText || '').replace(/\r\n/g, '\n').split('\n');
   const tokens = [];
@@ -131,12 +142,69 @@ function parseStdoutSections(stdoutText) {
     }
   }
 
+  const ast = parseAstLines(astLines);
   return {
     tokens,
-    ast: parseAstLines(astLines),
+    ast,
+    astNodeCount: countAstNodes(ast),
     symbolTable,
     tac: tacLines.join('\n').trimEnd()
   };
+}
+
+function buildPhases({ errors, ast, symbolTable, tac, success, timedOut }) {
+  if (timedOut) {
+    return {
+      lexical: 'Failed',
+      syntax: 'Pending',
+      ast: 'Pending',
+      symbolTable: 'Pending',
+      semantic: 'Pending',
+      tac: 'Pending'
+    };
+  }
+
+  const lexFailed = errors.lexical.length > 0;
+  const synFailed = errors.syntax.length > 0;
+  const semFailed = errors.semantic.length > 0;
+
+  return {
+    lexical: lexFailed ? 'Failed' : 'Completed',
+    syntax: lexFailed ? 'Pending' : synFailed ? 'Failed' : 'Completed',
+    ast: lexFailed || synFailed ? 'Pending' : ast ? 'Completed' : 'Failed',
+    symbolTable: lexFailed || synFailed ? 'Pending' : symbolTable ? 'Completed' : 'Failed',
+    semantic: lexFailed || synFailed ? 'Pending' : semFailed ? 'Failed' : 'Completed',
+    tac: success && tac !== null ? 'Completed' : lexFailed || synFailed || semFailed ? 'Pending' : 'Failed'
+  };
+}
+
+function buildSemanticChecks(semanticRan, semanticErrors) {
+  if (!semanticRan) {
+    return [];
+  }
+  const hasMsg = (pattern) => semanticErrors.some((e) => pattern.test(e.message));
+  return [
+    {
+      name: 'Undeclared variable & scope checks',
+      passed: !hasMsg(/not declared/i)
+    },
+    {
+      name: 'Redeclaration in same scope',
+      passed: !hasMsg(/already declared/i)
+    },
+    {
+      name: 'Assignment & initialization type compatibility',
+      passed: !hasMsg(/cannot (assign|initialize)/i)
+    },
+    {
+      name: 'Arithmetic, relational & logical expression types',
+      passed: !hasMsg(/(operand|type mismatch for)/i)
+    },
+    {
+      name: 'Control-flow condition boolean checks (if / while)',
+      passed: !hasMsg(/invalid condition/i)
+    }
+  ];
 }
 
 function buildConsoleLogs({ errors, tokens, ast, symbolTable, tac, success, timedOut, executionTime }) {
@@ -174,8 +242,13 @@ function buildConsoleLogs({ errors, tokens, ast, symbolTable, tac, success, time
 
   logs.push({ level: 'INFO', message: 'Syntax analysis completed.' });
   if (ast) {
-    logs.push({ level: 'INFO', message: 'AST constructed successfully.' });
+    logs.push({ level: 'INFO', message: 'AST constructed.' });
   }
+
+  logs.push({
+    level: 'INFO',
+    message: `Symbol table updated (${symbolTable.length} symbol(s)).`
+  });
 
   if (errors.semantic.length > 0) {
     logs.push({
@@ -186,16 +259,12 @@ function buildConsoleLogs({ errors, tokens, ast, symbolTable, tac, success, time
   }
 
   logs.push({ level: 'INFO', message: 'Semantic analysis completed.' });
-  logs.push({
-    level: 'INFO',
-    message: `Symbol table generated (${symbolTable.length} symbol(s)).`
-  });
 
   if (success) {
     const tacCount = tac ? tac.split('\n').length : 0;
     logs.push({
       level: 'INFO',
-      message: `TAC generated successfully (${tacCount} instruction(s)).`
+      message: `TAC generated (${tacCount} instruction(s)).`
     });
     logs.push({
       level: 'SUCCESS',
@@ -248,15 +317,20 @@ async function compileSource(sourceCode) {
     const result = await runCompilerBinary(compilerPath, tempFilePath);
 
     if (result.timedOut) {
+      const emptyErrors = { lexical: [], syntax: [], semantic: [] };
       return {
         success: false,
         tokens: [],
         ast: null,
+        astNodeCount: 0,
         symbolTable: [],
-        errors: { lexical: [], syntax: [], semantic: [] },
+        semanticChecks: [],
+        errors: emptyErrors,
         tac: '',
+        tacLineCount: 0,
+        phases: buildPhases({ errors: emptyErrors, ast: null, symbolTable: [], tac: '', success: false, timedOut: true }),
         console: buildConsoleLogs({
-          errors: { lexical: [], syntax: [], semantic: [] },
+          errors: emptyErrors,
           tokens: [],
           ast: null,
           symbolTable: [],
@@ -270,24 +344,42 @@ async function compileSource(sourceCode) {
     }
 
     const errors = parseDiagnostics(result.stderr, tempFilePath);
-    const { tokens, ast, symbolTable, tac } = parseStdoutSections(result.stdout);
+    const { tokens, ast, astNodeCount, symbolTable, tac } = parseStdoutSections(result.stdout);
 
+    const parseSucceeded = errors.lexical.length === 0 && errors.syntax.length === 0;
     const totalErrors = errors.lexical.length + errors.syntax.length + errors.semantic.length;
     const success = result.exitCode === 0 && totalErrors === 0;
+
+    const finalAst = parseSucceeded ? ast : null;
+    const finalAstCount = parseSucceeded ? astNodeCount : 0;
+    const finalSymbols = parseSucceeded ? symbolTable : [];
+    const finalTac = success ? tac : '';
+    const tacLineCount = finalTac ? finalTac.split('\n').length : 0;
 
     return {
       success,
       tokens,
-      ast: success ? ast : null,
-      symbolTable: success ? symbolTable : [],
+      ast: finalAst,
+      astNodeCount: finalAstCount,
+      symbolTable: finalSymbols,
+      semanticChecks: buildSemanticChecks(parseSucceeded, errors.semantic),
       errors,
-      tac: success ? tac : '',
+      tac: finalTac,
+      tacLineCount,
+      phases: buildPhases({
+        errors,
+        ast: finalAst,
+        symbolTable: finalSymbols,
+        tac: finalTac,
+        success,
+        timedOut: false
+      }),
       console: buildConsoleLogs({
         errors,
         tokens,
-        ast: success ? ast : null,
-        symbolTable: success ? symbolTable : [],
-        tac: success ? tac : '',
+        ast: finalAst,
+        symbolTable: finalSymbols,
+        tac: finalTac,
         success,
         timedOut: false,
         executionTime: result.executionTime

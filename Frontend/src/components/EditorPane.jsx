@@ -52,16 +52,29 @@ export function EditorPane({
             aria-label="Load Example"
             value={selectedExampleId}
             onChange={(e) => onSelectExample(e.target.value)}
-            className="h-8 px-2.5 rounded-md text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            className="h-8 px-2.5 rounded-md text-xs font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 max-w-[220px]"
           >
             <option value="" disabled>
               Load Example...
             </option>
-            {examples.map((ex) => (
-              <option key={ex.id} value={ex.id}>
-                {ex.name}
-              </option>
-            ))}
+            <optgroup label="Valid Programs">
+              {examples
+                .filter((ex) => ex.category === 'Valid')
+                .map((ex) => (
+                  <option key={ex.id} value={ex.id} title={ex.description}>
+                    {ex.name}
+                  </option>
+                ))}
+            </optgroup>
+            <optgroup label="Invalid Programs">
+              {examples
+                .filter((ex) => ex.category === 'Invalid')
+                .map((ex) => (
+                  <option key={ex.id} value={ex.id} title={ex.description}>
+                    {ex.name}
+                  </option>
+                ))}
+            </optgroup>
           </select>
 
           {/* Font size controls */}
